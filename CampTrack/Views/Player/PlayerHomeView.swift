@@ -11,16 +11,11 @@ struct PlayerHomeView: View {
         campService.attendanceRecords.filter { $0.playerId == player.uid }
     }
 
-    private var todayRecord: AttendanceRecord? {
-        campService.latestTodayRecord(for: player.uid)
-    }
-
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
                     campHeaderCard
-                    todayStatusCard
                     CampToolsCard(profile: player)
                     availabilityCard
                     historySection
@@ -68,43 +63,6 @@ struct PlayerHomeView: View {
             }
         }
         .padding(16)
-        .background(CampTheme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private var todayStatusCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Today's Session")
-                .font(.headline)
-
-            Text(campService.campConfig.activeSessionName)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            if let todayRecord {
-                HStack(spacing: 8) {
-                    StatusBadge(
-                        text: todayRecord.status.displayName,
-                        color: CampTheme.color(for: todayRecord.status),
-                        systemImage: "checkmark.circle.fill"
-                    )
-                    Spacer()
-                    Text(todayRecord.timestamp, style: .time)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            } else {
-                HStack(spacing: 8) {
-                    Image(systemName: "qrcode.viewfinder")
-                        .foregroundStyle(CampTheme.primary)
-                    Text("Not checked in yet. Use the Check In tab to scan the camp QR code.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(CampTheme.surface)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }

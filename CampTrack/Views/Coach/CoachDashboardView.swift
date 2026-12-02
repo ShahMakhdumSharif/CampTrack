@@ -11,7 +11,6 @@ struct CoachDashboardView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     readinessBanner
-                    kpiGrid
                     CampToolsCard(profile: coach)
                     liveFeedSection
                 }
@@ -82,39 +81,6 @@ struct CoachDashboardView: View {
             )
         )
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
-    private var kpiGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            StatCard(
-                title: "Arrived at Camp",
-                value: "\(campService.arrivedCount)/\(campService.players.count)",
-                subtitle: "Total squad",
-                systemImage: "figure.walk.arrival",
-                color: CampTheme.primary
-            )
-            StatCard(
-                title: "Checked In Today",
-                value: "\(campService.checkedInTodayCount)",
-                subtitle: campService.campConfig.activeSessionName,
-                systemImage: "qrcode.viewfinder",
-                color: CampTheme.accent
-            )
-            StatCard(
-                title: "Available",
-                value: "\(campService.availableCount)",
-                subtitle: "Cleared for training",
-                systemImage: "checkmark.seal.fill",
-                color: CampTheme.accent
-            )
-            StatCard(
-                title: "Limited / Injured",
-                value: "\(campService.limitedOrInjuredCount)",
-                subtitle: "Needs monitoring",
-                systemImage: "cross.case.fill",
-                color: campService.limitedOrInjuredCount > 0 ? CampTheme.warning : .secondary
-            )
-        }
     }
 
     private var liveFeedSection: some View {
