@@ -142,6 +142,7 @@ private struct PlayerDetailSheet: View {
     @State private var availability: PlayerAvailability = .available
     @State private var availabilityNote = ""
     @State private var attendanceNote = ""
+    @State private var isMarkingAttendance = false
 
     private let positions = ["Goalkeeper", "Defender", "Midfielder", "Forward"]
 
@@ -175,15 +176,20 @@ private struct PlayerDetailSheet: View {
                     HStack {
                         ForEach(AttendanceStatus.allCases) { status in
                             Button(status.displayName) {
+                                guard !isMarkingAttendance else { return }
+                                isMarkingAttendance = true
                                 Task {
                                     await campService.coachMarkAttendance(
                                         player: player,
                                         status: status,
                                         note: attendanceNote
                                     )
+                                    isMarkingAttendance = false
                                     dismiss()
                                 }
                             }
+                            .buttonStyle(.plain)
+                            .disabled(isMarkingAttendance)
                             .font(.caption.weight(.semibold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 8)

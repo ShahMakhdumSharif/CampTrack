@@ -78,21 +78,25 @@ final class CampService: ObservableObject {
             .limit(to: 50)
             .addSnapshotListener { [weak self] snapshot, _ in
                 Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    let items = snapshot?.documents.compactMap {
+                    guard let self, let snapshot else { return }
+                    let items = snapshot.documents.compactMap {
                         try? $0.data(as: CampNotificationItem.self)
-                    } ?? []
+                    }
                     self.notifications = items
 
                     if !self.hasLoadedInitialNotifications {
-                        self.seenNotificationIds = Set(items.map(\.id))
-                        self.hasLoadedInitialNotifications = true
+                        self.seenNotificationIds.formUnion(items.map(\.id))
+                        if !snapshot.metadata.isFromCache {
+                            self.hasLoadedInitialNotifications = true
+                        }
                         return
                     }
 
+                    let recentCutoff = Date().addingTimeInterval(-60)
                     let newItems = items.filter { !self.seenNotificationIds.contains($0.id) }
                     for item in newItems {
                         self.seenNotificationIds.insert(item.id)
+                        guard item.createdAt >= recentCutoff else { continue }
                         if role == .coach || item.type == .announcement {
                             self.notificationService?.sendLocalNotification(
                                 title: item.title,
@@ -248,15 +252,19 @@ final class CampService: ObservableObject {
     }
 
     func updateAvailability(for player: UserProfile, availability: PlayerAvailability, note: String) async {
+        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let currentNote = player.availabilityNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard player.availability != availability || currentNote != trimmedNote else { return }
+
         do {
             try await db.collection("users").document(player.uid).setData([
                 "availability": availability.rawValue,
-                "availabilityNote": note
+                "availabilityNote": trimmedNote
             ], merge: true)
 
             await postNotification(
                 title: "Availability Update: \(player.fullName)",
-                body: "\(player.fullName) is now \(availability.displayName)\(note.isEmpty ? "" : " — \(note)").",
+                body: "\(player.fullName) is now \(availability.displayName)\(trimmedNote.isEmpty ? "" : " — \(trimmedNote)").",
                 type: .availability,
                 playerId: player.uid,
                 playerName: player.fullName
