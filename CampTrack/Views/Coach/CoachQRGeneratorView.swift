@@ -46,7 +46,7 @@ struct CoachQRGeneratorView: View {
                             }
                         }
 
-                        Text("Geofence: within \(Int(campService.campConfig.allowedRadiusMeters)) m of \(campService.campConfig.venueName)")
+                        Text("Venue: \(campService.campConfig.venueName)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -119,4 +119,10 @@ struct CoachQRGeneratorView: View {
         let encoded = QRCodeGenerator.encodePayload(payload)
         return QRCodeGenerator.generateImage(from: encoded, size: 240)
     }
+}
+
+
+#Preview {
+    CoachQRGeneratorView()
+        .environmentObject(PreviewData.campService())
 }

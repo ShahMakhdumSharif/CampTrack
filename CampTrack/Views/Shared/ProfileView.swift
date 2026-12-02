@@ -159,3 +159,11 @@ struct ProfileView: View {
         savedBanner = true
     }
 }
+
+
+#Preview {
+    ProfileView(profile: PreviewData.playerRuhan)
+        .environmentObject(PreviewData.authService(signedInAs: PreviewData.playerRuhan))
+        .environmentObject(PreviewData.campService())
+        .environmentObject(PreviewData.notificationService())
+}

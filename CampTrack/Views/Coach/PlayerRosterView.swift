@@ -227,3 +227,9 @@ private struct PlayerDetailSheet: View {
         }
     }
 }
+
+
+#Preview {
+    PlayerRosterView()
+        .environmentObject(PreviewData.campService())
+}

@@ -10,10 +10,11 @@ final class NotificationService: NSObject, ObservableObject {
     @Published private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
     @Published private(set) var fcmToken: String?
 
-    private let db = Firestore.firestore()
+    private var db: Firestore { Firestore.firestore() }
 
     override init() {
         super.init()
+        FirebaseBootstrap.configureIfNeeded()
         UNUserNotificationCenter.current().delegate = self
         Messaging.messaging().delegate = self
         Task { await refreshAuthorizationStatus() }

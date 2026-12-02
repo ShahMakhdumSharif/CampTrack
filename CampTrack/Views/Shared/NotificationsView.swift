@@ -105,3 +105,9 @@ struct NotificationsView: View {
         }
     }
 }
+
+
+#Preview {
+    NotificationsView(isCoach: true)
+        .environmentObject(PreviewData.campService())
+}

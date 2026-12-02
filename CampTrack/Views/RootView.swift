@@ -140,3 +140,11 @@ private struct CompleteProfileView: View {
         }
     }
 }
+
+
+#Preview {
+    RootView()
+        .environmentObject(PreviewData.authService())
+        .environmentObject(PreviewData.campService())
+        .environmentObject(PreviewData.notificationService())
+}

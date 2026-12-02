@@ -191,3 +191,9 @@ struct AuthView: View {
         }
     }
 }
+
+
+#Preview {
+    AuthView()
+        .environmentObject(PreviewData.authService())
+}

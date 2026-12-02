@@ -8,8 +8,7 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
-        .environmentObject(AuthService())
-        .environmentObject(CampService())
-        .environmentObject(LocationService())
-        .environmentObject(NotificationService())
+        .environmentObject(PreviewData.authService())
+        .environmentObject(PreviewData.campService())
+        .environmentObject(PreviewData.notificationService())
 }

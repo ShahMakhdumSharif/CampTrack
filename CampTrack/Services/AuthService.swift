@@ -10,11 +10,12 @@ final class AuthService: ObservableObject {
     @Published private(set) var isLoading = true
     @Published var errorMessage: String?
 
-    private let db = Firestore.firestore()
+    private var db: Firestore { Firestore.firestore() }
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var profileListener: ListenerRegistration?
 
     init() {
+        FirebaseBootstrap.configureIfNeeded()
         listenToAuthState()
     }
 
