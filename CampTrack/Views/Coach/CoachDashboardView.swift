@@ -12,6 +12,7 @@ struct CoachDashboardView: View {
                 VStack(spacing: 18) {
                     readinessBanner
                     kpiGrid
+                    CampToolsCard(profile: coach)
                     liveFeedSection
                 }
                 .padding(16)
@@ -172,10 +173,6 @@ struct CoachDashboardView: View {
                                     text: record.status.displayName,
                                     color: CampTheme.color(for: record.status)
                                 )
-                                LocationBadge(
-                                    verified: record.locationVerified,
-                                    distanceMeters: record.distanceMeters
-                                )
                             }
                         }
 
@@ -192,4 +189,10 @@ struct CoachDashboardView: View {
             }
         }
     }
+}
+
+
+#Preview {
+    CoachDashboardView(coach: PreviewData.coach)
+        .environmentObject(PreviewData.campService())
 }

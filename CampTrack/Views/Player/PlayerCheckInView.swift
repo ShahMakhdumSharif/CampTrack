@@ -1,9 +1,7 @@
 import SwiftUI
-import CoreLocation
 
 struct PlayerCheckInView: View {
     @EnvironmentObject private var campService: CampService
-    @EnvironmentObject private var locationService: LocationService
 
     let player: UserProfile
 
@@ -11,7 +9,6 @@ struct PlayerCheckInView: View {
     @State private var checkInNote = ""
     @State private var showScanner = false
     @State private var isSubmitting = false
-    @State private var locationPreview: LocationVerificationResult?
     @State private var statusMessage: String?
     @State private var isError = false
 
@@ -19,7 +16,6 @@ struct PlayerCheckInView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
-                    locationVerificationCard
                     qrScannerCard
                     manualEntryCard
 
@@ -40,10 +36,6 @@ struct PlayerCheckInView: View {
             }
             .background(CampTheme.background)
             .navigationTitle("Arrival Check-In")
-            .task {
-                locationService.requestPermission()
-                locationPreview = await locationService.verifyLocation(against: campService.campConfig)
-            }
             .sheet(isPresented: $showScanner) {
                 NavigationStack {
                     QRScannerView { scanned in
@@ -69,43 +61,6 @@ struct PlayerCheckInView: View {
         }
     }
 
-    private var locationVerificationCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label("Location Verification", systemImage: "location.circle.fill")
-                    .font(.headline)
-                    .foregroundStyle(CampTheme.primary)
-                Spacer()
-                Button("Refresh") {
-                    Task {
-                        locationPreview = await locationService.verifyLocation(against: campService.campConfig)
-                    }
-                }
-                .font(.caption.weight(.semibold))
-            }
-
-            Text("Venue: \(campService.campConfig.venueName) (within \(Int(campService.campConfig.allowedRadiusMeters)) m)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            if let locationPreview {
-                HStack(spacing: 6) {
-                    Image(systemName: locationPreview.verified ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
-                    Text(locationPreview.summary)
-                        .font(.caption.weight(.semibold))
-                }
-                .foregroundStyle(locationPreview.verified ? CampTheme.accent : CampTheme.warning)
-            } else {
-                ProgressView("Checking GPS coordinates...")
-                    .font(.caption)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(CampTheme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-
     private var qrScannerCard: some View {
         VStack(spacing: 12) {
             Image(systemName: "qrcode.viewfinder")
@@ -116,7 +71,11 @@ struct PlayerCheckInView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
 
-            Text("Scan the QR code displayed by your coach at the camp entrance or pitch.")
+            Label(campService.campConfig.venueName, systemImage: "mappin.and.ellipse")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(CampTheme.primary)
+
+            Text("Scan the QR code displayed by your coach to update your attendance.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -163,7 +122,7 @@ struct PlayerCheckInView: View {
                     if isSubmitting {
                         ProgressView()
                     } else {
-                        Text("Verify & Check In")
+                        Text("Check In")
                             .fontWeight(.semibold)
                     }
                     Spacer()
@@ -186,24 +145,26 @@ struct PlayerCheckInView: View {
         isError = false
         defer { isSubmitting = false }
 
-        let locResult = await locationService.verifyLocation(against: campService.campConfig)
-        locationPreview = locResult
-
         do {
             let record = try await campService.submitQRCheckIn(
                 player: player,
                 scannedValue: code,
                 method: method,
-                locationResult: locResult,
                 note: checkInNote
             )
             manualCode = ""
             checkInNote = ""
-            statusMessage = "Checked in to \(record.sessionName). \(locResult.summary)."
+            statusMessage = "Attendance updated for \(record.sessionName)."
             isError = false
         } catch {
             statusMessage = error.localizedDescription
             isError = true
         }
     }
+}
+
+
+#Preview {
+    PlayerCheckInView(player: PreviewData.playerRuhan)
+        .environmentObject(PreviewData.campService())
 }

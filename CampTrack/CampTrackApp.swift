@@ -23,7 +23,6 @@ struct CampTrackApp: App {
 
     @StateObject private var authService = AuthService()
     @StateObject private var campService = CampService()
-    @StateObject private var locationService = LocationService()
     @StateObject private var notificationService = NotificationService()
 
     var body: some Scene {
@@ -31,7 +30,6 @@ struct CampTrackApp: App {
             ContentView()
                 .environmentObject(authService)
                 .environmentObject(campService)
-                .environmentObject(locationService)
                 .environmentObject(notificationService)
         }
     }

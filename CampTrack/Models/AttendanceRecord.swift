@@ -43,10 +43,6 @@ struct AttendanceRecord: Codable, Identifiable, Equatable {
     var status: AttendanceStatus
     let checkInMethod: CheckInMethod
     let qrToken: String
-    let latitude: Double?
-    let longitude: Double?
-    let distanceMeters: Double?
-    let locationVerified: Bool
     let availability: PlayerAvailability
     var note: String
     let timestamp: Date

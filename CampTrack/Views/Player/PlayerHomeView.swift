@@ -21,6 +21,7 @@ struct PlayerHomeView: View {
                 VStack(spacing: 16) {
                     campHeaderCard
                     todayStatusCard
+                    CampToolsCard(profile: player)
                     availabilityCard
                     historySection
                 }
@@ -86,10 +87,6 @@ struct PlayerHomeView: View {
                         text: todayRecord.status.displayName,
                         color: CampTheme.color(for: todayRecord.status),
                         systemImage: "checkmark.circle.fill"
-                    )
-                    LocationBadge(
-                        verified: todayRecord.locationVerified,
-                        distanceMeters: todayRecord.distanceMeters
                     )
                     Spacer()
                     Text(todayRecord.timestamp, style: .time)
@@ -202,4 +199,10 @@ struct PlayerHomeView: View {
             }
         }
     }
+}
+
+
+#Preview {
+    PlayerHomeView(player: PreviewData.playerRuhan)
+        .environmentObject(PreviewData.campService())
 }

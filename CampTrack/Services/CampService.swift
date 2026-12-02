@@ -1,6 +1,5 @@
 import Foundation
 import Combine
-import CoreLocation
 import FirebaseFirestore
 
 @MainActor
@@ -12,7 +11,10 @@ final class CampService: ObservableObject {
     @Published private(set) var notifications: [CampNotificationItem] = []
     @Published var errorMessage: String?
 
-    private let db = Firestore.firestore()
+    private var db: Firestore {
+        FirebaseBootstrap.configureIfNeeded()
+        return Firestore.firestore()
+    }
     private var listeners: [ListenerRegistration] = []
     private var hasLoadedInitialNotifications = false
     private var seenNotificationIds: Set<String> = []
@@ -150,7 +152,6 @@ final class CampService: ObservableObject {
         player: UserProfile,
         scannedValue: String,
         method: CheckInMethod,
-        locationResult: LocationVerificationResult,
         note: String = ""
     ) async throws -> AttendanceRecord {
         let decoded = QRCodeGenerator.decodeToken(from: scannedValue)
@@ -175,10 +176,6 @@ final class CampService: ObservableObject {
             status: .present,
             checkInMethod: method,
             qrToken: decoded.token,
-            latitude: locationResult.coordinate?.latitude,
-            longitude: locationResult.coordinate?.longitude,
-            distanceMeters: locationResult.distanceMeters,
-            locationVerified: locationResult.verified,
             availability: player.availability == .inTransit ? .available : player.availability,
             note: note,
             timestamp: Date()
@@ -195,10 +192,9 @@ final class CampService: ObservableObject {
         }
         try await db.collection("users").document(player.uid).setData(userUpdates, merge: true)
 
-        let verificationLabel = locationResult.verified ? "Location Verified" : "Location Unverified"
         await postNotification(
             title: "Player Check-In: \(player.fullName)",
-            body: "\(player.fullName) checked in for \(record.sessionName) (\(verificationLabel)).",
+            body: "\(player.fullName) checked in for \(record.sessionName).",
             type: player.arrivedAtCamp ? .attendance : .arrival,
             playerId: player.uid,
             playerName: player.fullName
@@ -226,10 +222,6 @@ final class CampService: ObservableObject {
             status: status,
             checkInMethod: .coachOverride,
             qrToken: campConfig.activeQRToken,
-            latitude: nil,
-            longitude: nil,
-            distanceMeters: nil,
-            locationVerified: true,
             availability: player.availability,
             note: note,
             timestamp: Date()
